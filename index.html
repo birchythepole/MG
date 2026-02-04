@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cienie: Dziedzictwo - Solo Session</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f0f; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        /* Typography */
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #e2e8f0; }
+        h1, h2, h3, h4, .serif-font { font-family: 'Playfair Display', serif; }
+        .mono-font { font-family: 'Courier Prime', monospace; }
+        
+        /* Colors & Effects */
+        .text-gold { color: #d4af37; }
+        .border-gold { border-color: #d4af37; }
+        .bg-gold { background-color: #d4af37; }
+        
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        .danger-pulse { animation: pulse-red 2s infinite; border-color: #ef4444; }
+
+        .choice-btn {
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .choice-btn:hover {
+            border-left-color: #d4af37;
+            background-color: #1a1a1a;
+            padding-left: 1.5rem;
+        }
+    </style>
+    </head>
+<body class="h-screen flex flex-col overflow-hidden bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+
+    <header class="h-16 bg-[#0a0a0a] border-b border-[#222] flex items-center justify-between px-6 z-20 shrink-0">
+        <div class="flex items-center space-x-4">
+            <h1 class="text-gold serif-font text-xl tracking-wider font-bold">DZIEDZICTWO CIENI</h1>
+            <span class="text-xs text-gray-500 uppercase tracking-widest hidden md:inline">Moduł Inicjacji</span>
+        </div>
+        
+        <div class="flex items-center space-x-6">
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] uppercase text-gray-500 font-bold">Rany (Wounds)</span>
+                <div class="flex items-center space-x-1">
+                    <button onclick="updateStat('wounds', -1)" class="text-gray-500 hover:text-white px-1">-</button>
+                    <span id="val-wounds" class="text-red-500 font-bold mono-font text-lg">0</span>
+                    <span class="text-gray-600">/ 12</span>
+                    <button onclick="updateStat('wounds', 1)" class="text-gray-500 hover:text-white px-1">+</button>
+                </div>
+            </div>
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] uppercase text-gray-500 font-bold">Stres (Strain)</span>
+                <div class="flex items-center space-x-1">
+                    <button onclick="updateStat('strain', -1)" class="text-gray-500 hover:text-white px-1">-</button>
+                    <span id="val-strain" class="text-blue-400 font-bold mono-font text-lg">0</span>
+                    <span class="text-gray-600">/ 12</span>
+                    <button onclick="updateStat('strain', 1)" class="text-gray-500 hover:text-white px-1">+</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="story-container" class="flex-1 overflow-y-auto p-6 md:p-12 max-w-4xl mx-auto w-full scroll-smooth pb-40">
+        <div id="intro-node" class="animate-fade-in">
+            <p class="text-gold text-sm uppercase tracking-[0.2em] mb-4">Początek: Wieczór</p>
+            <div class="glass-panel p-8 rounded-lg border-l-4 border-gray-600">
+                <p class="text-lg leading-relaxed text-gray-200 font-light">
+                    Deszcz uderza o szyby taksówki jak garść żwiru. To był długi, beznadziejny dzień. Marzysz tylko o kieliszku wina i ciszy.
+                    <br><br>
+                    Wchodzisz do klatki schodowej. Zapach wilgoci i starego tynku. Otwierasz skrzynkę na listy. Jest pusta... prawie.
+                    Na dnie leży pojedyncza, <span class="text-white font-bold">czarna koperta</span>. Lakowa pieczęć przedstawia oko wpisane w trójkąt.
+                </p>
+                <br>
+                <p class="text-gray-400 italic">Czujesz dziwny niepokój. Jakby koperta była cieplejsza niż otoczenie.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-[#0a0a0a]/95 backdrop-blur border-t border-[#333] p-6 z-30">
+        <div class="max-w-4xl mx-auto">
+            <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="advanceStory('act1_open')" class="choice-btn w-full text-left p-4 bg-[#151515] text-gray-200 rounded border border-[#333] group">
+                    <span class="block text-xs text-gold uppercase font-bold mb-1 group-hover:text-white">Działanie</span>
+                    Otwórz kopertę
+                </button>
+            </div>
+            
+            <div id="skill-challenge-ui" class="hidden mt-4 pt-4 border-t border-[#333]">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs uppercase text-gold font-bold">Ucieczka przed Windykatorami</span>
+                    <span id="challenge-score" class="text-xs text-white mono-font">0/3 Sukcesów</span>
+                </div>
+                <div class="h-2 bg-gray-800 rounded-full overflow-hidden flex">
+                    <div id="bar-success" class="h-full bg-green-500 transition-all duration-500" style="width: 0%"></div>
+                    <div id="bar-fail" class="h-full bg-red-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[10px] text-gray-500 mt-1 text-center">3 Sukcesy = Ucieczka | 3 Porażki = Pojmanie</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- GAME STATE ---
+        let state = {
+            wounds: 0,
+            strain: 0,
+            hasKey: false,
+            pursuitSuccess: 0,
+            pursuitFail: 0,
+            debt: 0
+        };
+
+        // --- NODES DATA ---
+        const nodes = {
+            'act1_open': {
+                text: `Rozrywasz kopertę. Papier jest gruby, kosztowny. W środku znajdujesz ciężki, mosiężny klucz z numerem 204 oraz krótką notatkę skreśloną eleganckim pismem:
+                <br><br>
+                <em class="text-gold">"Oni wiedzą. Masz czas do północy. Udaj się do Hotelu Aksamit. Nie ufaj nikomu z parasolem."</em>
+                <br><br>
+                Serce zaczyna Ci bić szybciej. Odruchowo spoglądasz w stronę okna wychodzącego na ulicę.`,
+                options: [
+                    { label: "Spójrz przez okno (Spostrzegawczość)", action: "act1_look", type: "check", difficulty: "Średni (2 fioletowe)" }
+                ]
+            },
+            'act1_look': {
+                text: `<strong class="text-gold">TEST: SPOSTRZEGAWCZOŚĆ (PERCEPTION)</strong><br>
+                Trudność: Przeciętny (2 Fioletowe Kości).<br>
+                Rzuć kośćmi. Czy uzyskałeś co najmniej 1 Sukces?`,
+                isMechanic: true,
+                options: [
+                    { label: "Tak (Sukces)", action: "act1_success", type: "success" },
+                    { label: "Nie (Porażka)", action: "act1_fail", type: "fail" }
+                ]
+            },
+            'act1_success': {
+                text: `Twoje oczy przyzwyczajają się do mroku. W bramie naprzeciwko widzisz sylwetkę. Mężczyzna w płaszczu. Nie chroni się przed deszczem, stoi nieruchomo.
+                <br><br>
+                To obserwator. Dzięki temu, że go zauważyłaś, możesz wymknąć się tylnym wyjściem przez piwnicę, zanim on zorientuje się, że wychodzisz.`,
+                bonus: "Zyskujesz przewagę w Akcie II.",
+                options: [
+                    { label: "Uciekaj na dworzec", action: "act2_start" }
+                ]
+            },
+            'act1_fail': {
+                text: `Nic nie widzisz. Deszcz zamazuje obraz. Uznajesz, że to tylko nerwy. Zarzucasz płaszcz i wybiegasz z klatki prosto na ulicę.
+                <br><br>
+                Wpadasz prosto na niego. "Cysz". Wielki dryblas z zaszytymi ustami. Chwyta Cię za ramię żelaznym uściskiem. Musisz się wyrwać!
+                <br><br>
+                <span class="text-red-400">Otrzymujesz 2 punkty Stresu ze strachu.</span>`,
+                effect: () => updateStat('strain', 2),
+                options: [
+                    { label: "Wyrwij się (Bijatyka/Atletyka vs Cysz)", action: "act1_combat", type: "check", difficulty: "Trudny (2 Czerwone)" }
+                ]
+            },
+            'act1_combat': {
+                text: `Szamotanina w deszczu. Cysz jest silny, ale powolny. 
+                <br><br>
+                <strong>Wynik starcia:</strong>
+                <br>Jeśli rzuciłaś Sukces: Uderzasz go łokciem i uciekasz.
+                <br>Jeśli Porażka: On rzuca Tobą o ścianę (3 Rany), ale w zamieszaniu udaje Ci się wbiec w tłum.`,
+                options: [
+                    { label: "Udało się (Ucieczka)", action: "act2_start" },
+                    { label: "Porażka (Otrzymaj 3 Rany i Uciekaj)", action: "act2_start_injured", effect: () => updateStat('wounds', 3) }
+                ]
+            },
+            'act2_start': {
+                text: `<h3 class="text-xl text-gold serif-font mb-2">AKT II: Ucieczka przez Deszcz</h3>
+                Miasto nocą wygląda inaczej. Ulice wydają się dłuższe, a cienie głębsze. Musisz dotrzeć do Hotelu Aksamit, ale "Windykatorzy" - istoty bez twarzy w szarych prochowcach - są na Twoim tropie.
+                <br><br>
+                <strong>WYZWANIE UMIEJĘTNOŚCI</strong>
+                <br>Musisz zebrać <strong>3 Sukcesy</strong> w różnych testach, zanim uzbierasz <strong>3 Porażki</strong>.`,
+                effect: () => showSkillChallenge(),
+                options: [
+                    { label: "Rozpocznij Ucieczkę", action: "act2_loop" }
+                ]
+            },
+            'act2_start_injured': { // Duplicate logic for flow, just text diff potentially
+                 text: `<h3 class="text-xl text-gold serif-font mb-2">AKT II: Ucieczka przez Deszcz</h3>
+                Jesteś poturbowana i przerażona. Miasto wokół wiruje. Musisz dotrzeć do Hotelu Aksamit, gubiąc pościg.
+                <br><br>
+                <strong>WYZWANIE UMIEJĘTNOŚCI</strong>
+                <br>Musisz zebrać <strong>3 Sukcesy</strong>, zanim uzbierasz <strong>3 Porażki</strong>.`,
+                effect: () => showSkillChallenge(),
+                options: [
+                    { label: "Rozpocznij Ucieczkę", action: "act2_loop" }
+                ]
+            },
+            'act2_loop': {
+                text: `Wybierz swoją taktykę w tej rundzie pościgu:`,
+                options: [
+                    { label: "Zgub ich w tłumie (Skradanie)", action: "act2_roll_stealth", type: "skill" },
+                    { label: "Znajdź skrót (Wiedza: Ulica/Spryt)", action: "act2_roll_street", type: "skill" },
+                    { label: "Biegnij ile sił (Atletyka/Odporność)", action: "act2_roll_ath", type: "skill" }
+                ]
+            },
+            'act2_roll_stealth': { text: `Wbiegasz w ciemną alejkę, chowając się za kontenerami.<br>Rzuć na <strong>Skradanie (Stealth)</strong> vs 2 Fioletowe.`, isMechanic: true, options: challengeOptions() },
+            'act2_roll_street': { text: `Próbujesz przypomnieć sobie przejście przez stare metro.<br>Rzuć na <strong>Wiedzę (Streetwise)</strong> vs 2 Fioletowe.`, isMechanic: true, options: challengeOptions() },
+            'act2_roll_ath': { text: `Ignorujesz ból w płucach i gnasz przed siebie.<br>Rzuć na <strong>Atletykę/Odporność</strong> vs 2 Fioletowe.`, isMechanic: true, options: challengeOptions() },
+
+            'act2_success': {
+                text: `Udało się! Zyskujesz przewagę nad pościgiem. Widzisz neon Hotelu w oddali.`,
+                effect: () => updateChallenge(true),
+                options: [{ label: "Kontynuuj", action: "check_challenge" }]
+            },
+            'act2_failure': {
+                text: `Nie! Windykatorzy są tuż za rogiem. Czujesz ich lodowaty oddech na karku. (Otrzymujesz 2 Stresu).`,
+                effect: () => { updateChallenge(false); updateStat('strain', 2); },
+                options: [{ label: "Kontynuuj", action: "check_challenge" }]
+            },
+            
+            'act3_hotel': {
+                text: `<h3 class="text-xl text-gold serif-font mb-2">AKT III: Hotel Aksamit</h3>
+                Wpadasz przez obrotowe drzwi. Cisza. Aksamitne dywany, zapach starego drewna i cygar. Zgiełk miasta i deszcz zostały odcięte jak nożem.
+                <br><br>
+                Za recepcją stoi wysoki mężczyzna o nienagannych manierach. Pan V.
+                <br><em>"Witamy w Aksamicie. Czy posiada pani rezerwację? Albo... środek płatniczy?"</em>`,
+                effect: () => hideSkillChallenge(),
+                options: [
+                    { label: "Pokaż klucz ze skrytki", action: "act3_key" },
+                    { label: "Poproś o Azyl (Negocjacje)", action: "act3_nego" }
+                ]
+            },
+            'act3_captured': {
+                text: `<h3 class="text-xl text-red-500 serif-font mb-2">POJMANA</h3>
+                Windykatorzy dopadają Cię tuż przed drzwiami hotelu. Szary płaszcz opada na Twoją twarz. Ciemność.
+                <br><br>
+                Budzisz się w piwnicy. Ktoś mówi: "Mamy ją. Dług zostanie spłacony w inny sposób."
+                <br><br>
+                <span class="text-gray-500">KONIEC GRY (Złe Zakończenie)</span>`,
+                options: [
+                    { label: "Zresetuj grę", action: "reload" }
+                ]
+            },
+
+            'act3_key': {
+                text: `Kładziesz mosiężny klucz na ladzie. Pan V uśmiecha się lekko.
+                <br><em>"Ah, pokój 204. Dziedzictwo rodowe. Oczywiście. Jednak klucz to tylko dostęp. Opłata za ochronę przed tymi... panami na zewnątrz... wymaga czegoś więcej."</em>
+                <br><br>
+                Drzwi hotelu drżą. Windykatorzy dobijają się do środka.`,
+                options: [
+                    { label: "Zaoferuj wspomnienie (Stres)", action: "act3_memory" },
+                    { label: "Zaciągnij Dług (Zobowiązanie)", action: "act3_debt" }
+                ]
+            },
+            'act3_nego': {
+                text: `Próbujesz negocjować. Pan V unosi brew.
+                <br><em>"Urocze. Ale tutaj walutą jest dusza, moja droga. Lub przysługa."</em>
+                <br><br>
+                Możesz spróbować go przekonać (Test Trudny), ale jeśli przegrasz, cena będzie podwójna.`,
+                options: [
+                    { label: "Zaciągnij Dług (Bez testu)", action: "act3_debt" },
+                    { label: "Ryzykuj negocjacje", action: "act3_risk" }
+                ]
+            },
+            
+            'act3_memory': {
+                text: `Pan V wyciąga dłoń. <em>"Twoje pierwsze wspomnienie o matce. Poproszę."</em>
+                <br>Czujesz ukłucie w skroni. Obraz matki blednie i znika, zastąpiony szumem. (Otrzymujesz 4 punkty Stresu).
+                <br><br>
+                Pan V kłania się. <em>"Witamy w domu."</em> Drzwi wejściowe zostają zaryglowane magicznym zamkiem. Jesteś bezpieczna.`,
+                effect: () => updateStat('strain', 4),
+                options: [{ label: "Zakończ Prolog", action: "epilogue" }]
+            },
+            'act3_debt': {
+                text: `Pan V podaje Ci srebrną monetę.
+                <br><em>"Weź to. Od teraz należysz do Rodziny. A my dbamy o swoich... dopóki spłacają raty."</em>
+                <br><br>
+                Przyjmujesz monetę. Czujesz jej ciężar. Drzwi wejściowe zostają zaryglowane. Jesteś bezpieczna, ale nie wolna.`,
+                options: [{ label: "Zakończ Prolog", action: "epilogue" }]
+            },
+            
+            'epilogue': {
+                text: `<h2 class="text-2xl text-gold serif-font text-center mb-4">KONIEC PROLOGU</h2>
+                Jesteś w Hotelu Aksamit. Na zewnątrz szaleje burza i wyją Windykatorzy, ale tutaj gra muzyka, a szampan jest zimny.
+                <br><br>
+                Właśnie wkroczyłaś do Drugiego Świata. Twoja kampania się rozpoczyna.`,
+                options: [
+                    { label: "Zagraj ponownie", action: "reload" }
+                ]
+            }
+        };
+
+        // --- LOGIC FUNCTIONS ---
+
+        function updateStat(stat, val) {
+            state[stat] += val;
+            if (state[stat] < 0) state[stat] = 0;
+            document.getElementById(`val-${stat}`).innerText = state[stat];
+        }
+
+        function advanceStory(nodeId) {
+            if (nodeId === 'reload') {
+                location.reload();
+                return;
+            }
+            if (nodeId === 'check_challenge') {
+                if (state.pursuitSuccess >= 3) advanceStory('act3_hotel');
+                else if (state.pursuitFail >= 3) advanceStory('act3_captured');
+                else advanceStory('act2_loop');
+                return;
+            }
+
+            const node = nodes[nodeId];
+            const container = document.getElementById('story-container');
+            const buttonsContainer = document.getElementById('choices-container');
+
+            // Apply side effects
+            if (node.effect) node.effect();
+
+            // Create new story block
+            const div = document.createElement('div');
+            div.className = "animate-fade-in mt-8";
+            
+            // Visual style based on node type
+            let contentClass = "text-gray-300";
+            let borderClass = "border-gray-700";
+            
+            if (node.isMechanic) {
+                contentClass = "text-gray-400 text-sm bg-black/40 p-4 border border-gold/30 rounded";
+                borderClass = "";
+            } else {
+                div.className += " glass-panel p-6 rounded-lg border-l-4 " + borderClass;
+            }
+
+            div.innerHTML = `<div class="${contentClass}">${node.text}</div>`;
+            container.appendChild(div);
+
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+
+            // Update buttons
+            buttonsContainer.innerHTML = node.options.map(opt => `
+                <button onclick="advanceStory('${opt.action}')" class="choice-btn w-full text-left p-4 bg-[#151515] text-gray-200 rounded border border-[#333] group hover:border-gold">
+                    <span class="block text-xs ${opt.type === 'fail' ? 'text-red-500' : (opt.type === 'success' ? 'text-green-500' : 'text-gold')} uppercase font-bold mb-1 group-hover:text-white">
+                        ${opt.type === 'check' ? 'Rzut Kośćmi' : 'Decyzja'}
+                    </span>
+                    ${opt.label}
+                </button>
+            `).join('');
+        }
+
+        // Skill Challenge Logic
+        function challengeOptions() {
+            return [
+                { label: "Sukces (Pchnij fabułę)", action: "act2_success", type: "success" },
+                { label: "Porażka (Konsekwencje)", action: "act2_failure", type: "fail" }
+            ];
+        }
+
+        function showSkillChallenge() {
+            document.getElementById('skill-challenge-ui').classList.remove('hidden');
+        }
+        function hideSkillChallenge() {
+            document.getElementById('skill-challenge-ui').classList.add('hidden');
+        }
+
+        function updateChallenge(isSuccess) {
+            if (isSuccess) state.pursuitSuccess++;
+            else state.pursuitFail++;
+
+            document.getElementById('challenge-score').innerText = `${state.pursuitSuccess}/3 Sukcesów`;
+            
+            // Visual bars
+            document.getElementById('bar-success').style.width = (state.pursuitSuccess / 3 * 100) + '%';
+            document.getElementById('bar-fail').style.width = (state.pursuitFail / 3 * 100) + '%';
+        }
+
+    </script>
+</body>
+</html>
